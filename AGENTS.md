@@ -34,6 +34,8 @@ complete and tested.
 - @docs/requirements-brief.md : what we build and every product decision
 - @docs/engineering-standards.md : stack, architecture, folder structure,
   naming, quality gates and backend milestones
+- @docs/project-status.md : completed milestones, settled choices, and next
+  steps for resuming work across sessions
 
 ## Rules
 
