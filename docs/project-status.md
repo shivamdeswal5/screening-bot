@@ -210,10 +210,12 @@ Last verified baseline: `ruff check` passed, `147 files` formatted,
 `mypy --strict` passed (`0` issues), `alembic check` clean, `78 passed, 1 skipped` in
 `pytest`, labelled dataset accuracy `36/36 (100.0%)`.
 
-## Next Step: Owner Sign-Off & Frontend Kickoff
+## Next Step: Frontend Completed & Ready for End-to-End Review
 
-1. Owner reviews `README.md`, `docs/adr/`, OpenAPI docs (`/docs`), and test
-   suite sign-off for backend M0–M8.
-2. After sign-off, initialize `frontend/` (React, strict TypeScript, Vite,
-   TanStack Query & Table, shadcn/ui) for upload + mapping preview, ranked
-   results grid with filters, HR override modal, and job templates.
+- **Frontend v1 — Obsidian Carbon UI (Done & Verified)**
+  - Scaffolded `frontend/` with Vite, React 19, strict TypeScript (`noUnusedLocals`, `noUnusedParameters`, `noUncheckedIndexedAccess`), Tailwind CSS v4, shadcn/ui Radix primitives, Framer Motion, TanStack Query, TanStack Table, React Hook Form + Zod, and React Router.
+  - Adapted vertical feature slices (`src/features/<domain>/<action>/`) and route-colocated `_components/` + `kebab-case` file naming conventions from the reference architecture while using TanStack Query + Table (`docs/engineering-standards.md` §2) for clean 2s batch polling and filter-keyed caching.
+  - Implemented Obsidian Carbon dark theme (with Studio Light toggle) and Stitch-guided layouts across:
+    - `/` — Jobs Workspace & Create/Edit Job Template drawer
+    - `/jobs/:jobId` — Job Screening Workbench (Excel Upload + Mapping Confirmation Wizard, Live Batch Progress, Clickable KPI cards, Animated Status/Search/MinScore filters, TanStack Table ranked grid, Candidate Inspection & Audited HR Override Drawer, `.xlsx` export)
+    - `/settings` — Saved Column Mapping Templates table & Retention Purge control

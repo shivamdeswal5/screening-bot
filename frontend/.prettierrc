@@ -1,0 +1,12 @@
+{
+  "singleQuote": false,
+  "trailingComma": "es5",
+  "endOfLine": "auto",
+  "tabWidth": 2,
+  "quoteProps": "as-needed",
+  "arrowParens": "always",
+  "printWidth": 100,
+  "semi": true,
+  "jsxSingleQuote": false,
+  "bracketSpacing": true
+}
