@@ -12,14 +12,22 @@ from resume_screening.infrastructure.db.session import (
     create_db_engine,
     create_session_factory,
 )
-from resume_screening.interfaces.api.routers.health import (
-    router as health_router,
+from resume_screening.infrastructure.storage import LocalFileStorage
+from resume_screening.interfaces.api.routers import (
+    candidates_router,
+    column_mappings_router,
+    health_router,
+    jobs_router,
+    retention_router,
+    runs_router,
 )
+from resume_screening.interfaces.worker.celery_app import celery_app
+from resume_screening.interfaces.worker.dispatcher import CeleryTaskDispatcher
 
 
 @asynccontextmanager
 async def _lifespan(app: FastAPI) -> AsyncIterator[None]:
-    """Manage database engine and Redis client lifecycle."""
+    """Manage database engine, Redis client, and app-scoped adapters."""
     settings: Settings = app.state.settings
     engine = create_db_engine(settings.database_url)
     redis_client = Redis.from_url(settings.redis_url, decode_responses=True)
@@ -27,6 +35,8 @@ async def _lifespan(app: FastAPI) -> AsyncIterator[None]:
     app.state.db_engine = engine
     app.state.session_factory = create_session_factory(engine)
     app.state.redis_client = redis_client
+    app.state.file_storage = LocalFileStorage(settings.storage_dir)
+    app.state.task_dispatcher = CeleryTaskDispatcher(celery_app)
     try:
         yield
     finally:
@@ -53,4 +63,9 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     )
     app.state.settings = resolved
     app.include_router(health_router)
+    app.include_router(jobs_router)
+    app.include_router(runs_router)
+    app.include_router(candidates_router)
+    app.include_router(column_mappings_router)
+    app.include_router(retention_router)
     return app

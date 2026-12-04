@@ -181,6 +181,29 @@ def test_must_have_skills_rule_when_missing_names_skills() -> None:
     assert "Git" in result.reason
 
 
+def test_must_have_skills_rule_respects_explicit_empty_projects_section() -> (
+    None
+):
+    rule = MustHaveSkillsRule()
+    job = JobTemplate(
+        id=uuid4(),
+        tenant_id="zemonk",
+        title="Backend Intern",
+        must_have_competencies=("Git",),
+    )
+    evidence = ResumeEvidence(
+        resume_url="https://drive.google.com/file/d/1/view",
+        extracted_text="Skills\nPython\nProjects\nGit",
+        skills_section_text="Python",
+        experience_projects_text="",
+    )
+
+    result = rule.evaluate(evidence, job)
+
+    assert result.outcome is RuleOutcome.REJECTED
+    assert result.missing_skills == ("Git",)
+
+
 def test_project_links_rule_when_missing_broken_or_timed_out() -> None:
     rule = ProjectLinksRule()
     job = _sample_job()

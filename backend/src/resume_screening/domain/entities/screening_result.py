@@ -1,7 +1,9 @@
 """Screening result value objects and status state definitions."""
 
 from dataclasses import dataclass, field
+from datetime import datetime
 from enum import StrEnum
+from uuid import UUID
 
 
 class ScreeningStatus(StrEnum):
@@ -55,3 +57,65 @@ class ScreeningDecision:
     missing_skills: tuple[str, ...] = field(default_factory=tuple)
     notes: tuple[str, ...] = field(default_factory=tuple)
     rule_results: tuple[RuleResult, ...] = field(default_factory=tuple)
+
+
+@dataclass(frozen=True)
+class CandidateExportRecord:
+    """Lightweight read projection of a candidate's screening outcome."""
+
+    candidate_id: UUID
+    excel_row_number: int
+    status: ScreeningStatus | None = None
+    score: int | None = None
+    missing_skills: tuple[str, ...] = field(default_factory=tuple)
+    reason: str | None = None
+
+
+@dataclass(frozen=True)
+class ScreeningOutcomeRecord:
+    """Persisted candidate screening outcome written idempotently."""
+
+    candidate_id: UUID
+    tenant_id: str
+    status: ScreeningStatus
+    failed_rule: str | None = None
+    score: int | None = None
+    reason: str | None = None
+    missing_skills: tuple[str, ...] = field(default_factory=tuple)
+    model_name: str | None = None
+    prompt_version: str | None = None
+
+
+@dataclass(frozen=True)
+class CandidateResultView:
+    """Lightweight read projection of a candidate and screening outcome."""
+
+    candidate_id: UUID
+    job_id: UUID
+    excel_row_number: int
+    name: str | None = None
+    email: str | None = None
+    phone: str | None = None
+    resume_url: str = ""
+    status: ScreeningStatus | None = None
+    failed_rule: str | None = None
+    score: int | None = None
+    reason: str | None = None
+    missing_skills: tuple[str, ...] = field(default_factory=tuple)
+    model_name: str | None = None
+    prompt_version: str | None = None
+    updated_at: datetime | None = None
+
+
+@dataclass(frozen=True)
+class OverrideRecord:
+    """Audit log entry recording an HR status override."""
+
+    id: UUID
+    tenant_id: str
+    candidate_id: UUID
+    hr_user: str
+    old_status: ScreeningStatus
+    new_status: ScreeningStatus
+    note: str
+    overridden_at: datetime | None = None

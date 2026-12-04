@@ -6,17 +6,28 @@ __pycache__/
 dist/
 build/
 
-# Tooling caches
+# Tooling & test caches
 .mypy_cache/
 .pytest_cache/
 .ruff_cache/
 .coverage
+htmlcov/
+
+# Local storage & logs
+storage/
+*.log
+
+# Frontend / Node
+node_modules/
+.vite/
+*.tsbuildinfo
 
 # Environment & secrets
 .env
 .env.*
 !.env.example
 
-# IDE
+# OS & IDE
+.DS_Store
 .vscode/
 .idea/

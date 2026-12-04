@@ -1,6 +1,7 @@
 """Immutable evidence snapshots gathered from I/O layers for pure rules."""
 
 from dataclasses import dataclass, field
+from datetime import datetime
 from enum import StrEnum
 
 
@@ -45,6 +46,9 @@ class GithubEvidence:
     at_top: bool = False
     check_status: GithubCheckStatus | None = None
     public_repos_count: int = 0
+    non_fork_repos_count: int = 0
+    has_recent_activity: bool = False
+    last_activity_at: datetime | None = None
 
 
 @dataclass(frozen=True)

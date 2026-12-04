@@ -34,9 +34,15 @@ class MustHaveSkillsRule:
             evidence.skills_section_text is not None
             or evidence.experience_projects_text is not None
         ):
-            skills_text = evidence.skills_section_text or ""
+            skills_text = (
+                evidence.skills_section_text
+                if evidence.skills_section_text is not None
+                else ""
+            )
             other_text = (
-                evidence.experience_projects_text or evidence.extracted_text
+                evidence.experience_projects_text
+                if evidence.experience_projects_text is not None
+                else evidence.extracted_text
             )
         else:
             sections = split_resume_sections(evidence.extracted_text)

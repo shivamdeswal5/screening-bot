@@ -7,8 +7,20 @@ from fastapi import Depends, Request
 from redis import Redis
 from sqlalchemy.orm import Session, sessionmaker
 
+from resume_screening.application.ports import (
+    ExcelReader,
+    ExcelWriter,
+    FileStorage,
+    TaskDispatcher,
+    UnitOfWork,
+)
 from resume_screening.config.settings import Settings, get_settings
 from resume_screening.domain.entities.tenant_context import TenantContext
+from resume_screening.infrastructure.db.unit_of_work import SqlAlchemyUnitOfWork
+from resume_screening.infrastructure.excel import (
+    OpenpyxlExcelReader,
+    OpenpyxlExcelWriter,
+)
 
 
 def get_app_settings(request: Request) -> Settings:
@@ -49,3 +61,32 @@ def get_db_session(request: Request) -> Iterator[Session]:
 def get_redis_client(request: Request) -> Redis:
     """Return the shared Redis client stored on application state."""
     return cast(Redis, request.app.state.redis_client)
+
+
+def get_uow(request: Request) -> UnitOfWork:
+    """Build a request-scoped SqlAlchemyUnitOfWork."""
+    factory = cast(
+        sessionmaker[Session],
+        request.app.state.session_factory,
+    )
+    return SqlAlchemyUnitOfWork(factory)
+
+
+def get_file_storage(request: Request) -> FileStorage:
+    """Return the configured FileStorage adapter from app state."""
+    return cast(FileStorage, request.app.state.file_storage)
+
+
+def get_task_dispatcher(request: Request) -> TaskDispatcher:
+    """Return the configured TaskDispatcher adapter from app state."""
+    return cast(TaskDispatcher, request.app.state.task_dispatcher)
+
+
+def get_excel_reader() -> ExcelReader:
+    """Return the ExcelReader adapter."""
+    return OpenpyxlExcelReader()
+
+
+def get_excel_writer() -> ExcelWriter:
+    """Return the ExcelWriter adapter."""
+    return OpenpyxlExcelWriter()

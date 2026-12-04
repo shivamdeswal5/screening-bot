@@ -193,14 +193,13 @@ def normalize_skill_key(name: str) -> str:
     return " ".join(name.strip().lower().split())
 
 
-def contains_term(text: str, term: str) -> bool:
-    """Check if a technical term appears in text with safe boundaries.
+def _normalize_text(text: str) -> str:
+    """Collapse whitespace and lowercase text once for boundary matching."""
+    return " ".join(text.lower().split())
 
-    Uses non-alphanumeric boundaries instead of regex word boundaries so
-    tokens containing symbols (such as C++, C#, .NET, Node.js) match cleanly
-    without false positives inside other words (such as Java in JavaScript).
-    """
-    normalized_text = " ".join(text.lower().split())
+
+def _contains_term_normalized(normalized_text: str, term: str) -> bool:
+    """Check if a term appears in pre-normalized text with safe boundaries."""
     normalized_term = normalize_skill_key(term)
     if not normalized_text or not normalized_term:
         return False
@@ -208,6 +207,16 @@ def contains_term(text: str, term: str) -> bool:
     escaped = re.escape(normalized_term)
     pattern = rf"(?<![a-z0-9]){escaped}(?![a-z0-9])"
     return re.search(pattern, normalized_text) is not None
+
+
+def contains_term(text: str, term: str) -> bool:
+    """Check if a technical term appears in text with safe boundaries.
+
+    Uses non-alphanumeric boundaries instead of regex word boundaries so
+    tokens containing symbols (such as C++, C#, .NET, Node.js) match cleanly
+    without false positives inside other words (such as Java in JavaScript).
+    """
+    return _contains_term_normalized(_normalize_text(text), term)
 
 
 def split_resume_sections(text: str) -> ResumeSections:
@@ -250,9 +259,11 @@ def _expand_synonyms(
     return tuple(dict.fromkeys(terms))
 
 
-def _matches_any_term(text: str, terms: Sequence[str]) -> bool:
-    """Return True if any term matches inside the given text."""
-    return any(contains_term(text, term) for term in terms)
+def _matches_any_term(normalized_text: str, terms: Sequence[str]) -> bool:
+    """Return True if any term matches inside pre-normalized text."""
+    return any(
+        _contains_term_normalized(normalized_text, term) for term in terms
+    )
 
 
 def match_competencies(
@@ -268,26 +279,28 @@ def match_competencies(
     Checks the skills section first; if a must-have competency is absent there
     but appears in project/experience text, it passes with a note.
     """
+    norm_skills = _normalize_text(skills_text)
+    norm_other = _normalize_text(other_text)
     matched_in_skills: list[str] = []
     matched_with_note: list[str] = []
     missing_must_have: list[str] = []
 
     for competency in must_have:
         terms = _expand_synonyms(competency, custom_synonyms)
-        if _matches_any_term(skills_text, terms):
+        if _matches_any_term(norm_skills, terms):
             matched_in_skills.append(competency)
-        elif _matches_any_term(other_text, terms):
+        elif _matches_any_term(norm_other, terms):
             matched_with_note.append(competency)
         else:
             missing_must_have.append(competency)
 
-    full_text = f"{skills_text}\n{other_text}"
+    norm_full = f"{norm_skills} {norm_other}".strip()
     matched_nice: list[str] = []
     missing_nice: list[str] = []
 
     for competency in nice_to_have:
         terms = _expand_synonyms(competency, custom_synonyms)
-        if _matches_any_term(full_text, terms):
+        if _matches_any_term(norm_full, terms):
             matched_nice.append(competency)
         else:
             missing_nice.append(competency)

@@ -2,7 +2,7 @@
 
 import uuid
 
-from sqlalchemy import String, Uuid
+from sqlalchemy import Integer, String, Uuid
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column
 
@@ -29,4 +29,20 @@ class JobModel(TenantTimestampMixin, Base):
         JSONB,
         nullable=False,
         default=list,
+    )
+    source_excel_key: Mapped[str | None] = mapped_column(
+        String(512),
+        nullable=True,
+    )
+    source_sheet_name: Mapped[str | None] = mapped_column(
+        String(255),
+        nullable=True,
+    )
+    source_header_row: Mapped[int | None] = mapped_column(
+        Integer,
+        nullable=True,
+    )
+    source_filename: Mapped[str | None] = mapped_column(
+        String(255),
+        nullable=True,
     )

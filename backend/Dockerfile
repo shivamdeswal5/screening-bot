@@ -6,6 +6,7 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
     UV_COMPILE_BYTECODE=1 \
     UV_LINK_MODE=copy \
+    UV_HTTP_TIMEOUT=120 \
     UV_PROJECT_ENVIRONMENT=/opt/venv \
     PATH="/opt/venv/bin:$PATH"
 
@@ -21,7 +22,8 @@ COPY alembic ./alembic
 COPY src ./src
 RUN uv sync --no-dev --no-editable
 
-RUN groupadd --system appuser \
+RUN mkdir -p /app/storage \
+    && groupadd --system appuser \
     && useradd --system --gid appuser --create-home appuser \
     && chown -R appuser:appuser /app /opt/venv
 
@@ -38,7 +40,8 @@ COPY src ./src
 COPY tests ./tests
 RUN uv sync --no-editable
 
-RUN groupadd --system appuser \
+RUN mkdir -p /app/storage \
+    && groupadd --system appuser \
     && useradd --system --gid appuser --create-home appuser \
     && chown -R appuser:appuser /app /opt/venv
 
